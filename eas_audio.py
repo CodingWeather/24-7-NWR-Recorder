@@ -1,5 +1,4 @@
 import io
-import wave
 import urllib.parse
 import requests
 import numpy as np
@@ -60,19 +59,16 @@ def generate_ebs_attention_tone(duration=8.0):
 
 def fetch_dectalk_paul_wav(text):
     """Fetches authentic DECtalk 'Perfect Paul' TTS audio."""
-    # Clean text for DECtalk compatibility
     clean_text = text.replace("\n", " ").replace("*", "").strip()[:1800]
     encoded = urllib.parse.quote(clean_text)
-    url = f"https://cyzon.us{encoded}"
+    url = "https://cyzon.us" + encoded
     try:
         resp = requests.get(url, timeout=15)
         if resp.status_code == 200 and len(resp.content) > 100:
             rate, data = wavfile.read(io.BytesIO(resp.content))
-            # Convert to mono float32 normalized
             if data.ndim > 1:
                 data = data[:, 0]
             data = data.astype(np.float32) / 32768.0
-            # Resample to SAMPLE_RATE if needed
             if rate != SAMPLE_RATE:
                 num_samples = int(len(data) * SAMPLE_RATE / rate)
                 data = np.interp(
@@ -99,7 +95,6 @@ def build_full_eas_broadcast(same_header_str, broadcast_text, output_path):
         eom_audio
     ])
 
-    # Normalize and export to 16-bit PCM WAV
     full_mix = np.clip(full_mix, -1.0, 1.0)
     pcm_data = (full_mix * 32767).astype(np.int16)
     wavfile.write(output_path, SAMPLE_RATE, pcm_data)
