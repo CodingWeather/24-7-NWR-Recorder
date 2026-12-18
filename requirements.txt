@@ -3,3 +3,4 @@ numpy
 scipy
 flask
 pyttsx3
+gunicorn
