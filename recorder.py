@@ -92,7 +92,6 @@ def build_same_header(props):
     return same_code, header
 
 def extract_states(area_desc, geocode):
-    # Pull 2-letter state abbreviations from UGC codes if available
     ugc_list = geocode.get("UGC", [])
     states = sorted(list({code[:2] for code in ugc_list if len(code) >= 2}))
     return ", ".join(states) if states else "US"
@@ -125,7 +124,6 @@ def process_new_alerts():
 
         same_code, same_header = build_same_header(props)
 
-        # Build spoken script for DECtalk Paul
         spoken_text = (
             f"The National Weather Service has issued a {event} for {counties}. "
             f"{description}"
@@ -155,7 +153,6 @@ def process_new_alerts():
         conn.close()
         new_count += 1
 
-        # Slight pause so DECtalk API isn't rate-limited on initial burst
         time.sleep(1.5)
 
     if new_count > 0:
